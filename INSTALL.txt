@@ -1,0 +1,17 @@
+KALIMBA ENGINE - Windows install
+
+1. Close FL Studio.
+2. Copy the folder "Kalimba Engine.vst3" into:
+      C:\Program Files\Common Files\VST3
+3. Open FL Studio. Options > Manage plugins > Find installed plugins (Find more plugins).
+4. Add it to a channel: Channel rack > + > More plugins > Kalimba Engine.
+
+Linking a control to a knob or fader on your controller:
+   Move the control in the plugin window, then Tools > Last tweaked > Link to controller,
+   and move the knob on your device.
+
+"Kalimba Engine.exe" is the same instrument as a standalone app; it needs no install.
+
+If the plugin window is blank, install the Microsoft Edge WebView2 Runtime
+(already present on Windows 11 and on most Windows 10 machines):
+   https://developer.microsoft.com/microsoft-edge/webview2/
