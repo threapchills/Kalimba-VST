@@ -52,8 +52,12 @@ jobs:
         run: |
           Invoke-WebRequest "https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip" -OutFile pluginval.zip
           Expand-Archive pluginval.zip -DestinationPath pluginval
-          & ./pluginval/pluginval.exe --strictness-level 5 --validate-in-process --timeout-ms 120000 --output-dir pluginval-logs "build/KalimbaEngine_artefacts/Release/VST3/Kalimba Engine.vst3"
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $plugin = Join-Path $PWD "build/KalimbaEngine_artefacts/Release/VST3/Kalimba Engine.vst3"
+          $run = Start-Process -FilePath "./pluginval/pluginval.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput "pluginval-log.txt" -RedirectStandardError "pluginval-err.txt" `
+                   -ArgumentList "--strictness-level", "5", "--validate-in-process", "--timeout-ms", "120000", "--validate", "`"$plugin`""
+          Get-Content pluginval-log.txt -Tail 60
+          Write-Host "pluginval exit code: $($run.ExitCode)"
+          if ($run.ExitCode -ne 0) { exit 1 }
 
       - name: Package
         shell: pwsh
@@ -70,12 +74,6 @@ jobs:
           name: KalimbaEngine-Windows
           path: KalimbaEngine-Windows.zip
 
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: pluginval-logs
-          path: pluginval-logs
-          if-no-files-found: ignore
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
@@ -85,4 +83,6 @@ jobs:
           body: |
             Windows VST3 and standalone app. Unzip, then follow INSTALL.txt.
             Plugin validation (pluginval, strictness 5): ${{ steps.pluginval.outcome }}
-          files: KalimbaEngine-Windows.zip
+          files: |
+            KalimbaEngine-Windows.zip
+            pluginval-log.txt
