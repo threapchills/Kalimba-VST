@@ -19,6 +19,7 @@ private:
     std::optional<juce::WebBrowserComponent::Resource> provide (const juce::String& path);
     juce::var snapshot() const;
     void timerCallback() override;
+    void returnFocusToHost();
 
     KalimbaAudioProcessor& proc;
     std::array<float, kal::kNumParams> lastSent {};

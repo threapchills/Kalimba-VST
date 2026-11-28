@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(KalimbaEngine VERSION 0.1.0)
+project(KalimbaEngine VERSION 0.2.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -29,9 +29,9 @@ juce_add_plugin(KalimbaEngine
     NEEDS_WEBVIEW2 TRUE
     COPY_PLUGIN_AFTER_BUILD FALSE)
 
-juce_add_binary_data(KalimbaUI SOURCES ui/index.html ui/engine.js ui/sun.jpg ui/linen.jpg)
+juce_add_binary_data(KalimbaUI SOURCES ui/index.html ui/engine.js ui/face.jpg ui/linen.jpg)
 
-target_sources(KalimbaEngine PRIVATE Source/PluginProcessor.cpp Source/PluginEditor.cpp)
+target_sources(KalimbaEngine PRIVATE Source/PluginProcessor.cpp Source/PluginEditor.cpp Source/HostFocus.cpp)
 
 target_compile_definitions(KalimbaEngine PUBLIC
     JUCE_WEB_BROWSER=1

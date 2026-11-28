@@ -182,6 +182,8 @@ void KalimbaAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
     juce::ValueTree t ("TINES");
     t.setProperty ("data", data, nullptr);
     t.setProperty ("uiBase", uiBase.load(), nullptr);
+    t.setProperty ("uiPreset", uiPreset.load(), nullptr);
+    t.setProperty ("uiLink", uiLink.load(), nullptr);
     state.appendChild (t, nullptr);
     if (auto xml = state.createXml()) copyXmlToBinary (*xml, destData);
 }
@@ -200,7 +202,9 @@ void KalimbaAudioProcessor::setStateInformation (const void* data, int sizeInByt
             const auto f = juce::StringArray::fromTokens (item, ":", "");
             if (f.size() == 3) setTine (f[0].getIntValue(), f[1].getFloatValue(), (juce::uint32) f[2].getLargeIntValue());
         }
-        uiBase.store (juce::jlimit (24, 84, (int) t.getProperty ("uiBase", 60)));
+        uiBase.store (juce::jlimit (12, 84, (int) t.getProperty ("uiBase", 48)));
+        uiPreset.store ((int) t.getProperty ("uiPreset", -1));
+        uiLink.store ((int) t.getProperty ("uiLink", 1) != 0 ? 1 : 0);
     }
     apvts.replaceState (state);
     tinesDirty.store (true);

@@ -23,6 +23,8 @@ Signal chain: exciter, resonator (up to 8 modes per voice), body (8 modes, share
 
 Every universal control is a host parameter. Tine pulls are saved with the project; the `Tine Pull Scale` parameter scales all of them at once.
 
+The window is one fixed 1000 x 582 design that scales as a whole: a bar with the preset selector, tines radiating from the sun, the signal chain as eight foldable rows, and a readout line. On Windows the plugin hands keyboard focus back to the host after every click (`Source/HostFocus.cpp`), so FL Studio keeps sending it the MIDI keyboard.
+
 ## Building locally
 
 Windows: Visual Studio 2022 with C++, CMake, and the WebView2 SDK NuGet package (see `.github/workflows/build.yml`).

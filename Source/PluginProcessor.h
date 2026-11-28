@@ -44,7 +44,9 @@ public:
     bool noteIsHeld (int note) const { return held[(size_t) (note & 127)].load() != 0; }
     void readScope (float* dest, int count) const;              // most recent output, decimated
     int stateGeneration() const { return stateGen.load(); }
-    std::atomic<int> uiBase { 60 };                             // which two octaves the editor shows
+    std::atomic<int> uiBase { 48 };                             // lowest note on the editor's ring of tines
+    std::atomic<int> uiPreset { 0 };                            // which factory preset the editor last loaded (-1 = none)
+    std::atomic<int> uiLink { 1 };                              // 1 = a pull changes that note in every octave
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();

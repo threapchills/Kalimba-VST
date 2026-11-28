@@ -4,6 +4,8 @@
 
 using namespace kal;
 
+void kalimbaReturnFocusToHost (void* nativeHandle);   // HostFocus.cpp
+
 namespace
 {
 int paramIndex (const juce::String& id)
@@ -29,8 +31,9 @@ KalimbaAudioProcessorEditor::KalimbaAudioProcessorEditor (KalimbaAudioProcessor&
     web = std::make_unique<juce::WebBrowserComponent> (makeOptions());
     addAndMakeVisible (*web);
     setResizable (true, true);
-    setResizeLimits (940, 600, 1800, 1200);
-    setSize (1160, 760);
+    getConstrainer()->setFixedAspectRatio (1000.0 / 582.0);     // the page is one fixed design, scaled as a whole
+    setResizeLimits (800, 466, 2000, 1164);
+    setSize (1100, 640);
     web->goToURL (juce::WebBrowserComponent::getResourceProviderRoot());
     startTimerHz (30);
 }
@@ -101,11 +104,18 @@ juce::WebBrowserComponent::Options KalimbaAudioProcessorEditor::makeOptions()
             if (a.size() >= 1) proc.uiNote ((int) a[0], 0.0f, false);
             done ({});
         })
-        .withNativeFunction ("uiBase", [this] (const juce::Array<juce::var>& a, Completion done)
+        .withNativeFunction ("uiState", [this] (const juce::Array<juce::var>& a, Completion done)
         {
-            if (a.size() >= 1) proc.uiBase.store (juce::jlimit (24, 84, (int) a[0]));
+            if (a.size() >= 3) { proc.uiBase.store (juce::jlimit (12, 84, (int) a[0])); proc.uiPreset.store ((int) a[1]); proc.uiLink.store ((int) a[2] != 0 ? 1 : 0); }
             done ({});
         })
+        .withNativeFunction ("copyText", [] (const juce::Array<juce::var>& a, Completion done)
+        {
+            if (a.size() >= 1) juce::SystemClipboard::copyTextToClipboard (a[0].toString());
+            done ({});
+        })
+        .withNativeFunction ("pasteText", [] (const juce::Array<juce::var>&, Completion done) { done (juce::SystemClipboard::getTextFromClipboard()); })
+        .withNativeFunction ("releaseFocus", [this] (const juce::Array<juce::var>&, Completion done) { returnFocusToHost(); done ({}); })
         .withNativeFunction ("panic", [this] (const juce::Array<juce::var>&, Completion done) { proc.panic(); done ({}); });
 }
 
@@ -115,7 +125,7 @@ std::optional<juce::WebBrowserComponent::Resource> KalimbaAudioProcessorEditor::
     const auto p = path.fromLastOccurrenceOf ("/", false, false);
     if (p.isEmpty() || p == "index.html") return Res { bytes (BinaryData::index_html, BinaryData::index_htmlSize), "text/html; charset=utf-8" };
     if (p == "engine.js") return Res { bytes (BinaryData::engine_js, BinaryData::engine_jsSize), "text/javascript; charset=utf-8" };
-    if (p == "sun.jpg")   return Res { bytes (BinaryData::sun_jpg, BinaryData::sun_jpgSize), "image/jpeg" };
+    if (p == "face.jpg")  return Res { bytes (BinaryData::face_jpg, BinaryData::face_jpgSize), "image/jpeg" };
     if (p == "linen.jpg") return Res { bytes (BinaryData::linen_jpg, BinaryData::linen_jpgSize), "image/jpeg" };
     return std::nullopt;
 }
@@ -141,11 +151,14 @@ juce::var KalimbaAudioProcessorEditor::snapshot() const
     root->setProperty ("params", juce::var (params));
     root->setProperty ("tines", juce::var (tines));
     root->setProperty ("base", proc.uiBase.load());
+    root->setProperty ("preset", proc.uiPreset.load());
+    root->setProperty ("link", proc.uiLink.load());
     return juce::var (root);
 }
 
 void KalimbaAudioProcessorEditor::timerCallback()
 {
+    returnFocusToHost();                                 // catches any click the page did not report
     if (! pageReady || web == nullptr) return;
 
     if (proc.stateGeneration() != lastStateGen)        // a project or preset was loaded
@@ -185,6 +198,11 @@ void KalimbaAudioProcessorEditor::timerCallback()
     pts.ensureStorageAllocated (96);
     for (float s : wave) pts.add (juce::roundToInt (s * 1000.0f) / 1000.0);
     web->emitEventIfBrowserIsVisible ("scope", juce::var (pts));
+}
+
+void KalimbaAudioProcessorEditor::returnFocusToHost()
+{
+    if (auto* peer = getPeer()) kalimbaReturnFocusToHost (peer->getNativeHandle());
 }
 
 void KalimbaAudioProcessorEditor::paint (juce::Graphics& g) { g.fillAll (juce::Colour (0xffd8ccb9)); }
