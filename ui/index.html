@@ -118,6 +118,7 @@ button { font: inherit; color: inherit; }
 .menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 3px 8px; border-radius: 5px; cursor: pointer; font-weight: 700; font-size: 12.5px; white-space: nowrap; break-inside: avoid; }
 .menu button:hover { background: rgba(176, 95, 42, 0.22); }
 .menu button[aria-checked="true"] { background: var(--copper); color: #fff3df; }
+.menu button:disabled { opacity: 0.45; cursor: default; background: transparent; }
 .menu .mh { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--oxblood); padding: 5px 8px 2px; break-inside: avoid; }
 .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; }
 .host .web-only { display: none !important; }
@@ -175,7 +176,7 @@ button { font: inherit; color: inherit; }
   var KEYS = ["KeyA", "KeyW", "KeyS", "KeyE", "KeyD", "KeyF", "KeyT", "KeyG", "KeyY", "KeyH", "KeyU", "KeyJ", "KeyK", "KeyO", "KeyL", "KeyP", "Semicolon", "Quote"];
   var NT = 36, W = 1000, H = 582;
   var pct = function (v) { return Math.round(v * 100) + "%"; };
-  var IDLE = "Drag a tine's tip outward to pull that note away from the shared timbre. Double-click a tip to send it home. Drag the sun to scale every pull.";
+  var IDLE = "Drag a tine's tip outward to pull that note away from the shared timbre. Right-click a pulled tine to plant its timbre. Drag the sun to scale every pull.";
   var DEFAULTS = { exciter: 0, hard: 0.6, resonator: 0, decay: 2.4, material: 0.6, stretch: 1, tink: 0.5, drift: 0, body: 0, follow: 0, size: 1, ring: 0.6, knock: 0.35, give: 0.08, mix: 0.45, buzz: 0, buzzSens: 0.5, buzzTone: 1, warp: 1, air: 0, restless: 0, bend: 0, drive: 0, driveType: 0, driveWhere: 0, driveTone: 0.7, revMix: 0.18, revSize: 1, revDecay: 2.2, revTone: 0.35, revMod: 0.2, vol: 0.7, pullScale: 1, letRing: 1 };
   var PRESETS = [
     { name: "Box kalimba", p: {} },
@@ -323,16 +324,18 @@ button { font: inherit; color: inherit; }
       if (it.head) { var h = document.createElement("div"); h.className = "mh"; h.textContent = it.head; menu.appendChild(h); return; }
       var b = document.createElement("button"); b.type = "button"; b.textContent = it.label; b.setAttribute("role", "menuitemradio");
       if (it.checked) b.setAttribute("aria-checked", "true");
+      if (it.dis) b.disabled = true;
       b.addEventListener("click", function (ev) { ev.stopPropagation(); closeMenu(); it.act(); });
       menu.appendChild(b);
     });
-    var s = scale(), ar = app.getBoundingClientRect(), r = anchor.getBoundingClientRect();
+    var s = scale(), ar = app.getBoundingClientRect(), r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, top: anchor.y, bottom: anchor.y };
     var x = (r.left - ar.left) / s, y = (r.bottom - ar.top) / s + 2, mw = menu.offsetWidth, mh = menu.offsetHeight;
     if (x + mw > W - 4) x = W - 4 - mw;
     if (y + mh > H - 4) y = Math.max(4, (r.top - ar.top) / s - mh - 2);
     menu.style.left = Math.max(4, x) + "px"; menu.style.top = y + "px";
   }
-  document.addEventListener("pointerdown", function (ev) { if (menuFor && !menu.contains(ev.target) && !menuFor.contains(ev.target)) closeMenu(); }, true);
+  document.addEventListener("pointerdown", function (ev) { if (menuFor && !menu.contains(ev.target) && !(menuFor.contains && menuFor.contains(ev.target))) closeMenu(); }, true);
+  app.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
 
   /* ---------- knobs ---------- */
   var ctl = {};                                                        // k -> { kind, refresh }
@@ -565,6 +568,42 @@ button { font: inherit; color: inherit; }
   tinesEl.addEventListener("dblclick", function (ev) {
     var el = tineAt(ev.clientX, ev.clientY); if (!el || radius(ev) < R0 + parseFloat(el.style.height) - GRIP) return;
     setPull(+el.dataset.note, 0); status(describe(+el.dataset.note));
+  });
+  /* Planting: a pulled tine's timbre becomes the shared timbre, and every tine goes home to branch again from there. */
+  var undoPlant = null;
+  function plant(n) {
+    var t = tineOf(n); if (t.a < 0.005 || !K.mutate) return;
+    undoPlant = { params: Object.assign({}, params), tines: JSON.parse(JSON.stringify(tines)), preset: activePreset, modified: modified };
+    var q = K.mutate(params, t.a * params.pullScale, t.s);
+    Object.keys(q).forEach(function (k) {
+      if (!params.follow && (k === "body" || k === "size" || k === "ring")) return;                    // one shared body: the tine never had its own
+      if (params.driveWhere && (k === "drive" || k === "driveType" || k === "driveTone")) return;      // drive on the output is shared too
+      params[k] = q[k]; pushParam(k);
+    });
+    Object.keys(tines).forEach(function (m) { setTine(+m, 0); });
+    modified = true; refreshAll(); paintAllTines(); saveUi();
+    status("Planted: " + noteName(n) + "'s timbre is now the shared timbre. Every tine is home; pull again to branch from here.");
+  }
+  function unplant() {
+    if (!undoPlant) return;
+    params = undoPlant.params; Object.keys(params).forEach(pushParam);
+    Object.keys(tines).forEach(function (m) { setTine(+m, 0); });
+    Object.keys(undoPlant.tines).forEach(function (m) { setTine(+m, undoPlant.tines[m].a, undoPlant.tines[m].s); });
+    activePreset = undoPlant.preset; modified = undoPlant.modified; undoPlant = null;
+    refreshAll(); paintAllTines(); saveUi(); status("Back to the timbre and pulls from before planting.");
+  }
+  tinesEl.addEventListener("contextmenu", function (ev) {
+    var el = tineAt(ev.clientX, ev.clientY); if (!el) return;
+    var n = +el.dataset.note, t = tineOf(n), home = t.a < 0.005, who = link ? "every " + NOTE[n % 12] : noteName(n);
+    openMenu({ x: ev.clientX, y: ev.clientY }, [
+      { head: noteName(n) + (home ? ", on the shared timbre" : ", pulled " + Math.round(t.a * 100) + "%") },
+      { label: "Use this as the shared timbre", dis: home, act: function () { plant(n); } },
+      { label: "Copy this pull to every tine", dis: home, act: function () { for (var m = 0; m < 128; m++) setTine(m, t.a, t.s); status("Every tine now carries " + noteName(n) + "'s pull. The sun scales it; All home undoes it."); } },
+      { label: "Try a new direction", dis: home, act: function () { setPull(n, t.a, newSeed()); noteOn(n, 0.8, "ctx"); noteOff("ctx"); status(describe(n)); } },
+      { label: "Send " + who + " home", dis: home, act: function () { setPull(n, 0); status(describe(n)); } },
+      { hr: 1 },
+      { label: "Undo the last planting", dis: !undoPlant, act: unplant }
+    ]);
   });
   $("scatter").addEventListener("click", function () {
     if (link) for (var pc = 0; pc < 12; pc++) setPull(pc, 0.12 + Math.random() * 0.5, newSeed());
