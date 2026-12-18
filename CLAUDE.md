@@ -1,4 +1,4 @@
-# Oddity (working title until now: Kalimba Engine)
+# Kalymba (working title until now: Kalimba Engine)
 
 Handover brief for whoever picks this project up next. Read it before changing anything.
 
@@ -10,7 +10,8 @@ One shared timbre is set by the panel. Each tine can be pulled outward to send t
 Tuning is 12-tone equal temperament, A = 440 Hz, and must stay that way by default.
 
 Mike uses it in his own music and will give it away free as a showcase of his creative-technologist work.
-The new name is **Oddity**. The rename has not been done yet (see Open work).
+The new name is **Kalymba**, with a y. (Oddity was considered and dropped: a synth of that name already exists.)
+The rename has not been done yet (see Open work).
 
 ## Layout of the repo
 
@@ -74,14 +75,14 @@ The browser prototype is `ui/index.html` served over HTTP; it runs the JS engine
    centre; notes held while a preset changes; notes held while a tine is pulled; Bow exciter note-offs; All octaves vs This octave
    from the keyboard; knob linking via Tools > Last tweaked > Link to controller; automation clips; project save and reload;
    two instances at once; CPU with long reverb and 16 voices.
-2. **Rename to Oddity.** `PRODUCT_NAME` and project name in `CMakeLists.txt`; `getName()`; the title in `index.html`; `README.md`;
+2. **Rename to Kalymba.** `PRODUCT_NAME` and project name in `CMakeLists.txt`; `getName()`; the title in `index.html`; `README.md`;
    `INSTALL.txt`; artefact and zip names in the workflow; the WebView user-data folder name in `PluginEditor.cpp`.
    Changing `PRODUCT_NAME` or `PLUGIN_CODE` makes hosts treat it as a new plugin; Mike has said that is fine.
    Internal identifiers (`KalimbaEngine`, `kal::`) can stay.
 3. **Credit in the plugin.** Mike's name and a link in the top bar. Ask him for the exact wording and URL.
 4. **Release polish.** README with a screenshot and a short audio demo; a LICENSE file; check the JUCE 8 EULA
    (free Starter tier up to USD 20,000 annual revenue, or AGPLv3).
-5. **Landing page for Oddity.** Short sentences; long compound sentences are bad form for him. Link to the latest release.
+5. **Landing page for Kalymba.** Short sentences; long compound sentences are bad form for him. Link to the latest release.
 6. **Case study for his portfolio** (portfolio.mikewhyle.com): idea, prototype-first method, the parity test, the tine-pull gesture, the result.
 7. Ideas raised and parked: a Mac build (unsigned plugins need an extra step from users); a dark panel variant; user-saved presets;
    real measured mbira tunings as an option.
