@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: [main]
+    paths-ignore: ["site/**", "**.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

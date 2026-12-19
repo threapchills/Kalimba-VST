@@ -26,6 +26,8 @@ The rename has not been done yet (see Open work).
 | `Source/HostFocus.cpp` | Windows: hands keyboard focus back to the host after each click. |
 | `tests/` | Renders fixed scenarios with both engines; they must match. |
 | `.github/workflows/build.yml` | Builds the Windows VST3, runs pluginval, publishes a release. |
+| `site/` | Landing page (kalymba.mikewhyle.com): `index.html`, `CNAME`, screenshot, audio clips, fonts. |
+| `.github/workflows/pages.yml` | Publishes `site/` plus a playable copy of `ui/` (at `/play/`) to the `gh-pages` branch. |
 
 Signal chain: exciter -> resonator (up to 8 modes per voice) <-> body (8 modes, shared or one per note) -> buzz -> drive -> reverb.
 "World" controls rewrite the physics (overtone law, which partials the air damps, pitch bend with loudness).
@@ -60,6 +62,11 @@ Set the environment variable `KALIMBA_TRACE=1` to log every call the page makes 
 
 The browser prototype is `ui/index.html` served over HTTP; it runs the JS engine and needs no build.
 
+The landing page is plain HTML in `site/`. A push that touches `site/` or `ui/` republishes it; pushes that touch only `site/`
+or Markdown do not rebuild the plugin. GitHub Pages serves the `gh-pages` branch; the custom domain is in `site/CNAME`,
+matching Mike's other sites (slumbr., tarot., portfolio.mikewhyle.com). The page embeds the live instrument from `/play/`.
+The audio clips in `site/assets/audio/` were rendered offline from factory presets with the JS engine.
+
 ## What has and has not been verified
 
 - Verified by tests: engine parity; pitch within about 1 cent; stability under randomised stress; a planted timbre is identical to the pulled tine.
@@ -77,12 +84,14 @@ The browser prototype is `ui/index.html` served over HTTP; it runs the JS engine
    two instances at once; CPU with long reverb and 16 voices.
 2. **Rename to Kalymba.** `PRODUCT_NAME` and project name in `CMakeLists.txt`; `getName()`; the title in `index.html`; `README.md`;
    `INSTALL.txt`; artefact and zip names in the workflow; the WebView user-data folder name in `PluginEditor.cpp`.
+   If the zip is renamed, update the two download links in `site/index.html`; the `sed` in `pages.yml` can then go.
    Changing `PRODUCT_NAME` or `PLUGIN_CODE` makes hosts treat it as a new plugin; Mike has said that is fine.
    Internal identifiers (`KalimbaEngine`, `kal::`) can stay.
 3. **Credit in the plugin.** Mike's name and a link in the top bar. Ask him for the exact wording and URL.
 4. **Release polish.** README with a screenshot and a short audio demo; a LICENSE file; check the JUCE 8 EULA
    (free Starter tier up to USD 20,000 annual revenue, or AGPLv3).
-5. **Landing page for Kalymba.** Short sentences; long compound sentences are bad form for him. Link to the latest release.
+5. **Landing page for Kalymba.** Built (19 Dec 2026) in `site/`. Still open: Mike's own audio demo from FL Studio if he wants one,
+   his preferred credit wording, and a card for it on his portfolio.
 6. **Case study for his portfolio** (portfolio.mikewhyle.com): idea, prototype-first method, the parity test, the tine-pull gesture, the result.
 7. Ideas raised and parked: a Mac build (unsigned plugins need an extra step from users); a dark panel variant; user-saved presets;
    real measured mbira tunings as an option.
