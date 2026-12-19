@@ -1,0 +1,30 @@
+name: Site
+
+# Publishes the landing page (site/) plus the playable instrument (ui/) to the gh-pages branch.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "ui/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the site
+        run: |
+          mkdir -p out/play
+          cp -r site/. out/
+          cp ui/index.html ui/engine.js ui/worklet.js ui/face.jpg ui/linen.jpg out/play/
+          # the plugin itself is not renamed yet; show the new name on the public page
+          sed -i 's#<h1>Kalimba Engine</h1>#<h1>Kalymba</h1>#; s#<title>Kalimba Engine</title>#<title>Kalymba</title>#' out/play/index.html
+          touch out/.nojekyll
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: out
+          force_orphan: true

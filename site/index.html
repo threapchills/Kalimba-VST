@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalymba: a kalimba from another planet</title>
+<meta name="description" content="Kalymba is a free, physically modelled instrument for FL Studio. Pull a tine and that note wanders off on its own. Nothing is sampled.">
+<meta property="og:title" content="Kalymba: a kalimba from another planet">
+<meta property="og:description" content="A free, physically modelled instrument for FL Studio. Pull a tine and that note wanders off on its own.">
+<meta property="og:image" content="https://kalymba.mikewhyle.com/assets/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/face.jpg">
+<style>
+@font-face { font-family: "Macondo Swash Caps"; font-weight: 400; font-display: swap; src: url(assets/fonts/macondo-swash-caps-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 400; font-display: swap; src: url(assets/fonts/alegreya-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url(assets/fonts/alegreya-sans-latin-700-normal.woff2) format("woff2"); }
+:root {
+  /* Same world as the plugin: raw linen, bronze ink, copper for anything you can press.
+     One column. The instrument itself is the hero, playable in the page; everything else stays quiet around it. */
+  --linen: #d8ccb9;
+  --bone: #eadcba;
+  --copper: #b05f2a;
+  --copper-deep: #8f4a1e;
+  --bronze: #2a1811;
+  --oxblood: #7b3122;
+  --ink-soft: #5a4131;
+  --line: rgba(42, 24, 17, 0.3);
+  --font-display: "Macondo Swash Caps", "Papyrus", "Segoe Script", cursive;
+  --font-body: "Alegreya Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--linen) url(assets/linen.jpg); background-size: 420px; color: var(--bronze); font: 400 19px/1.5 var(--font-body); }
+a { color: var(--oxblood); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--oxblood); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; }
+nav .mark { display: flex; align-items: center; gap: 10px; font: 400 26px/1 var(--font-display); color: var(--bronze); text-decoration: none; }
+nav .mark img { width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--bronze); }
+nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; font-weight: 700; font-size: 17px; }
+nav ul a { color: var(--bronze); text-decoration: none; }
+nav ul a:hover { color: var(--oxblood); text-decoration: underline; }
+
+.hero { padding: 26px 0 34px; }
+h1 { font: 400 clamp(84px, 17vw, 190px)/0.86 var(--font-display); margin: 0; letter-spacing: -0.01em; color: var(--bronze); }
+.tag { font-size: clamp(24px, 3.4vw, 38px); line-height: 1.15; margin: clamp(30px, 5vw, 64px) 0 0; color: var(--oxblood); text-wrap: balance; }
+.lede { max-width: 34em; margin: 18px 0 0; font-size: 21px; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 26px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; font: 700 19px/1 var(--font-body); padding: 15px 22px; border-radius: 14px 9px 15px 8px; border: 2px solid var(--bronze); text-decoration: none; cursor: pointer; }
+.btn.go { background: var(--copper); color: #fff3df; box-shadow: 3px 4px 0 var(--bronze); }
+.btn.go:hover { background: var(--copper-deep); }
+.btn.quiet { background: rgba(234, 220, 186, 0.85); color: var(--bronze); }
+.btn.quiet:hover { background: var(--bone); }
+.small { font-size: 16px; color: var(--ink-soft); margin: 14px 0 0; }
+
+.play { padding: 8px 0 30px; }
+.frame { position: relative; border: 2px solid var(--bronze); border-radius: 12px; overflow: hidden; box-shadow: 6px 8px 0 rgba(42, 24, 17, 0.28); background: var(--bronze); aspect-ratio: 1000 / 582; }
+.frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.frame img { display: none; width: 100%; height: 100%; object-fit: cover; }
+.cap { margin: 14px 0 0; max-width: 46em; }
+.cap strong { font-weight: 700; }
+.phone { display: none; }
+
+section { padding: 44px 0 10px; }
+h2 { font: 400 clamp(38px, 5vw, 54px)/1 var(--font-display); margin: 0 0 18px; color: var(--oxblood); }
+.clips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 40px; }
+.clips li { display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: center; padding: 14px 0; border-top: 1.5px solid var(--line); }
+.clips button { width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--bronze); background: var(--copper); cursor: pointer; display: grid; place-items: center; box-shadow: 2px 3px 0 var(--bronze); }
+.clips button:hover { background: var(--copper-deep); }
+.clips button svg { width: 20px; height: 20px; fill: #fff3df; }
+.clips button .pause, .clips button[aria-pressed="true"] .playi { display: none; }
+.clips button[aria-pressed="true"] .pause { display: block; }
+.clips b { display: block; font-size: 20px; line-height: 1.2; }
+.clips span { display: block; font-size: 17px; line-height: 1.35; color: var(--ink-soft); }
+
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 40px; margin: 0; }
+.how div { padding: 16px 0 18px; border-top: 1.5px solid var(--line); }
+.how dt { font-weight: 700; font-size: 21px; }
+.how dd { margin: 4px 0 0; color: var(--ink-soft); max-width: 30em; }
+
+.install { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 48px; align-items: start; }
+.install ol { margin: 0; padding-left: 1.2em; }
+.install li { padding: 4px 0 8px 6px; }
+.install li::marker { font: 400 26px var(--font-display); color: var(--oxblood); }
+code { font: 700 0.86em/1.3 ui-monospace, "Cascadia Mono", Consolas, monospace; background: rgba(234, 220, 186, 0.8); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; overflow-wrap: anywhere; }
+.needs { margin: 0; padding: 18px 20px; background: rgba(234, 220, 186, 0.85); border: 1.5px solid var(--bronze); border-radius: 16px 10px 18px 9px; font-size: 17.5px; }
+.needs b { display: block; font-size: 19px; margin-bottom: 4px; }
+.needs p { margin: 0 0 8px; }
+.needs p:last-child { margin: 0; }
+
+footer { margin-top: 56px; padding: 26px 0 40px; border-top: 2px solid var(--bronze); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 30px; font-size: 17.5px; }
+footer p { margin: 0; }
+
+@media (max-width: 819px) {
+  body { font-size: 18px; }
+  nav ul { gap: 14px; font-size: 16px; }
+  .frame iframe { display: none; }
+  .frame img { display: block; }
+  .desk { display: none; }
+  .phone { display: block; }
+  .install { grid-template-columns: 1fr; }
+  .btn { font-size: 18px; padding: 14px 18px; }
+}
+@media (max-width: 480px) { nav ul li:nth-child(2) { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Page">
+    <a class="mark" href="#top"><img src="assets/face.jpg" alt="">Kalymba</a>
+    <ul>
+      <li><a href="#hear">Hear it</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#get">Download</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero" id="top">
+    <h1>Kalymba</h1>
+    <p class="tag">A kalimba from another planet.</p>
+    <p class="lede">A free instrument for FL Studio. Every sound is modelled. Nothing is sampled. Pull a tine and that note wanders off on its own.</p>
+    <div class="cta">
+      <a class="btn go" href="https://github.com/threapchills/Kalimba-VST/releases/latest/download/KalimbaEngine-Windows.zip">Download for Windows</a>
+      <a class="btn quiet desk" href="#play">Play it here first</a>
+      <a class="btn quiet phone" href="#hear">Hear it first</a>
+    </div>
+    <p class="small">Free. Windows 10 and 11. VST3 and standalone.</p>
+  </header>
+
+  <div class="play" id="play">
+    <div class="frame">
+      <iframe src="play/" title="Kalymba, playable in the page" allow="autoplay; midi" scrolling="no"></iframe>
+      <img src="assets/kalymba.jpg" alt="The Kalymba window: tines radiating from a small sun, with rows of knobs for exciter, resonator, world, body, buzz, drive, reverb and output.">
+    </div>
+    <p class="cap desk"><strong>This is the real engine, running in your browser.</strong> Click a tine to play it. Drag a tip outward to pull that note away. Right-click a pulled tine to keep what you found.</p>
+    <p class="cap phone"><strong>Open this page on a computer to play it.</strong> On a phone, the clips below give you the sound.</p>
+  </div>
+
+  <section id="hear">
+    <h2>Hear it</h2>
+    <ul class="clips">
+      <li><button type="button" data-src="assets/audio/box-kalimba.mp3" aria-pressed="false" aria-label="Play Box kalimba"><svg class="playi" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l13-7.5z"/></svg><svg class="pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4.5v14H4zM11.5 3H16v14h-4.5z"/></svg></button><div><b>Box kalimba</b><span>The starting point. A steel tine on a wooden box.</span></div></li>
+      <li><button type="button" data-src="assets/audio/pulled-tines.mp3" aria-pressed="false" aria-label="Play Twelve pulled tines"><svg class="playi" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l13-7.5z"/></svg><svg class="pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4.5v14H4zM11.5 3H16v14h-4.5z"/></svg></button><div><b>Twelve pulled tines</b><span>The same phrase, with every note pulled a different way.</span></div></li>
+      <li><button type="button" data-src="assets/audio/gourd-mbira.mp3" aria-pressed="false" aria-label="Play Gourd mbira"><svg class="playi" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l13-7.5z"/></svg><svg class="pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4.5v14H4zM11.5 3H16v14h-4.5z"/></svg></button><div><b>Gourd mbira</b><span>A gourd for a body, and bottle caps that buzz.</span></div></li>
+      <li><button type="button" data-src="assets/audio/glass-moon.mp3" aria-pressed="false" aria-label="Play Glass moon"><svg class="playi" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l13-7.5z"/></svg><svg class="pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4.5v14H4zM11.5 3H16v14h-4.5z"/></svg></button><div><b>Glass moon</b><span>Overtones at powers of the golden ratio. A gong for a body.</span></div></li>
+      <li><button type="button" data-src="assets/audio/thin-air.mp3" aria-pressed="false" aria-label="Play Thin air"><svg class="playi" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l13-7.5z"/></svg><svg class="pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4.5v14H4zM11.5 3H16v14h-4.5z"/></svg></button><div><b>Thin air</b><span>The air runs backwards. Each note sheds its fundamental and ends as shimmer.</span></div></li>
+      <li><button type="button" data-src="assets/audio/bowed-plate.mp3" aria-pressed="false" aria-label="Play Bowed plate"><svg class="playi" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5v15l13-7.5z"/></svg><svg class="pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4.5v14H4zM11.5 3H16v14h-4.5z"/></svg></button><div><b>Bowed plate</b><span>A metal plate, bowed. Held chords.</span></div></li>
+    </ul>
+    <p class="small">Each clip is a factory preset, rendered straight from the engine with no added effects.</p>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <dl class="how">
+      <div><dt>One shared timbre</dt><dd>Exciter, resonator, body, buzz, drive and reverb. Eight rows of knobs. One screen.</dd></div>
+      <div><dt>Pull a tine</dt><dd>That note drifts away from the shared sound. The further you pull, the stranger it gets.</dd></div>
+      <div><dt>Plant what you find</dt><dd>Right-click a pulled tine. Its sound becomes the instrument. Pull again from there.</dd></div>
+      <div><dt>Rewrite the physics</dt><dd>Bend the overtone law. Reverse the air. Let pitch follow loudness.</dd></div>
+      <div><dt>Play it like an instrument</dt><dd>Velocity, sustain pedal and pitch wheel. Every knob is a plugin parameter, ready to automate or link to a controller.</dd></div>
+      <div><dt>In tune by default</dt><dd>Twelve-tone equal temperament, A = 440 Hz. A pull changes the timbre and leaves the pitch alone.</dd></div>
+    </dl>
+  </section>
+
+  <section id="get">
+    <h2>Download and install</h2>
+    <div class="install">
+      <ol>
+        <li><a href="https://github.com/threapchills/Kalimba-VST/releases/latest/download/KalimbaEngine-Windows.zip">Download the zip</a> and unzip it.</li>
+        <li>Copy the <code>.vst3</code> folder into <code>C:\Program Files\Common Files\VST3</code>.</li>
+        <li>In FL Studio, open Options, then Manage plugins, and click Find installed plugins.</li>
+      </ol>
+      <div class="needs">
+        <b>What you need</b>
+        <p>Windows 10 or 11, 64-bit. A host that loads VST3. Tested in FL Studio.</p>
+        <p>The zip also holds a standalone app that needs no host.</p>
+        <p>The window uses Microsoft's WebView2 runtime. Windows 11 has it built in.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Made by <a href="https://portfolio.mikewhyle.com">Mike Whyle</a>.</p>
+    <p>Free to use. <a href="https://github.com/threapchills/Kalimba-VST">Source on GitHub</a>.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var audio = new Audio(), current = null;
+  function stop() { if (current) { current.setAttribute("aria-pressed", "false"); current = null; } }
+  audio.addEventListener("ended", stop);
+  Array.prototype.forEach.call(document.querySelectorAll(".clips button"), function (b) {
+    b.addEventListener("click", function () {
+      if (current === b) { audio.pause(); stop(); return; }
+      stop(); audio.src = b.dataset.src; current = b; b.setAttribute("aria-pressed", "true");
+      var p = audio.play(); if (p && p.catch) p.catch(stop);
+    });
+  });
+})();
+</script>
+</body>
+</html>
